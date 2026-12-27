@@ -19,4 +19,4 @@ async function loadCounters() {
 }
 
 
-loadCounters().catch(() => {});
+loadCounters().catch(showError);
