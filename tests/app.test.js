@@ -11,8 +11,10 @@ describe('GET /health', () => {
   it('returns 503 when the database is not connected', async () => {
     assert.equal(mongoose.connection.readyState, 0);
     const res = await request(app).get('/health');
+    assert.equal(res.body.status, 'error');
+    assert.equal(res.body.db, 'disconnected');
+    assert.equal( typeof res.body.uptime,'number');
     assert.equal(res.status, 503);
-    assert.deepEqual(res.body, { status: 'error', db: 'disconnected' });
   });
 
   describe('with a database', () => {
@@ -21,8 +23,10 @@ describe('GET /health', () => {
 
     it('returns 200 when the database is connected', async () => {
       const res = await request(app).get('/health');
+      assert.equal(res.body.status, 'ok');
+      assert.equal(res.body.db, 'connected');
+      assert.equal( typeof res.body.uptime,'number');
       assert.equal(res.status, 200);
-      assert.deepEqual(res.body, { status: 'ok', db: 'connected' });
     });
   });
 });
