@@ -27,8 +27,10 @@ export function createApp({ jwtSecret, corsOrigins = '*', trustProxy = false, no
   app.get('/health', (req, res) => {
     const db = DB_STATES[mongoose.connection.readyState] || 'unknown';
     const ok = db === 'connected';
-    res.status(ok ? 200 : 503).json({ status: ok ? 'ok' : 'error', db });
+    res.status(ok ? 200 : 503).json({ status: ok ? 'ok' : 'error', db,uptime: Math.round(process.uptime()) });
   });
+
+
 
   // כל הנתיבים האלה צריכים את המסד: בלי חיבור עונים 503 מיד
   app.use('/links', requireDb, linkRouter);

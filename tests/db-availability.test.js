@@ -59,7 +59,9 @@ describe('database disconnection and recovery', () => {
 
     const health = await request(app).get('/health');
     assert.equal(health.status, 503);
-    assert.deepEqual(health.body, { status: 'error', db: 'disconnected' });
+    assert.equal(health.body.status, 'error');
+    assert.equal(health.body.db, 'disconnected');
+    assert.equal( typeof health.body.uptime,'number');
 
     await expectFast503(request(app).get('/links/summary'));
     await expectFast503(request(app).get('/links').set('Authorization', `Bearer ${token}`));
@@ -79,7 +81,9 @@ describe('database disconnection and recovery', () => {
 
     const health = await request(app).get('/health');
     assert.equal(health.status, 200);
-    assert.deepEqual(health.body, { status: 'ok', db: 'connected' });
+    assert.equal(health.body.status, 'ok');
+    assert.equal(health.body.db, 'connected');
+    assert.equal( typeof health.body.uptime,'number');
 
     const redirect = await request(app).get(`/${link._id}`);
     assert.equal(redirect.status, 302);
